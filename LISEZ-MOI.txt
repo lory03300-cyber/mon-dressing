@@ -1,7 +1,8 @@
-MON DRESSING — version iPhone
+MON DRESSING — version iPhone corrigée
 
 Fonctions incluses :
 - Ajouter des vêtements depuis l'appareil photo ou la photothèque
+- Détourage d'arrière-plan dans le navigateur avec le bouton dédié (connexion internet nécessaire au premier chargement du modèle)
 - Choisir manuellement les catégories
 - Ajouter couleur et saison
 - Filtrer le dressing
@@ -9,12 +10,18 @@ Fonctions incluses :
 - Composer des looks simples avec les vêtements enregistrés
 - Sauvegarder les looks
 
-Installation iPhone :
-1. Publier le contenu de ce dossier sur un hébergement HTTPS.
-2. Ouvrir l'adresse dans Safari sur l'iPhone.
-3. Appuyer sur Partager > Sur l'écran d'accueil > Ajouter.
+Mise à jour GitHub Pages :
+1. Ouvrir le dépôt GitHub puis Add file > Upload files.
+2. Envoyer les fichiers de ce dossier à la racine du dépôt et remplacer les anciens.
+3. Cliquer sur Commit changes.
+4. Attendre la publication, puis fermer et rouvrir l'application sur l'iPhone.
+
+Données :
+- Les vêtements et photos restent dans le stockage local du navigateur de l'appareil.
+- Ne pas effacer les données du site ou du navigateur : il n'y a pas de synchronisation cloud.
+- La base locale garde le même nom et la même structure afin de conserver les pièces déjà enregistrées.
 
 Limites :
-- Les photos sont stockées dans le navigateur de cet iPhone (IndexedDB).
-- Cette version ne contient pas encore de détourage automatique IA ni de styliste IA avancé.
-- Une publication en ligne est nécessaire pour l'installation PWA. Je ne peux pas effectuer cette publication depuis ce fichier.
+- Le détourage utilise @imgly/background-removal dans le navigateur. Le modèle quantifié (environ 40 Mo) et les ressources techniques sont chargés au premier usage ; connexion internet nécessaire. Le traitement de la photo se fait sur l'appareil.
+- La bibliothèque est sous licence AGPL-3.0 ; vérifier les obligations avant toute diffusion commerciale.
+- Le styliste n'est pas une IA : il propose des associations simples et aléatoires selon les catégories. Il ne comprend pas encore réellement l'occasion, la météo, le style ou l'harmonie des couleurs.

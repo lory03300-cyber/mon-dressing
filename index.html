@@ -40,6 +40,8 @@ label{font-size:12px;color:var(--muted)}
 .hint{font-size:11px;color:var(--muted);line-height:1.5;margin:12px 0 0}
 .stat{background:#f5eee6;border-radius:13px;padding:11px;flex:1;text-align:center}.stat strong{font:22px Georgia,serif;display:block}.stat span{font-size:10px;color:var(--muted)}
 .hidden{display:none!important}input[type=file]{display:none}
+.photo-tools{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.photo-preview{background-color:#fff;background-image:linear-gradient(45deg,#eee 25%,transparent 25%),linear-gradient(-45deg,#eee 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#eee 75%),linear-gradient(-45deg,transparent 75%,#eee 75%);background-size:18px 18px;background-position:0 0,0 9px,9px -9px,-9px 0}
+#cutoutStatus{font-size:12px;color:var(--brown2);line-height:1.5;margin:8px 0}
 footer{position:fixed;bottom:0;left:0;right:0;text-align:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fffdfaee;border-top:1px solid #eee5dc;color:#a09185;font-size:10px}
 @media(min-width:560px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
@@ -64,7 +66,12 @@ footer{position:fixed;bottom:0;left:0;right:0;text-align:center;padding:10px 12p
  <h2>Ajouter une pièce</h2><p class="intro">Photographie un vêtement ou importe une photo.</p>
  <div class="card">
   <label for="photo" class="btn" style="display:inline-block">＋ Prendre une photo / choisir une image</label><input id="photo" type="file" accept="image/*" capture="environment">
-  <img id="preview" class="hidden" style="width:100%;max-height:270px;object-fit:contain;background:#f1e9e0;border-radius:12px;margin:13px 0">
+  <img id="preview" class="hidden photo-preview" style="width:100%;max-height:300px;object-fit:contain;border-radius:12px;margin:13px 0">
+  <div id="photoTools" class="photo-tools hidden">
+   <button id="removeBg" class="btn" type="button">✂️ Supprimer l'arrière-plan</button>
+   <button id="restorePhoto" class="btn ghost" type="button">Revenir à l'originale</button>
+  </div>
+  <p id="cutoutStatus" role="status" aria-live="polite"></p>
   <label for="pieceName">Nom de la pièce</label><input id="pieceName" class="field" placeholder="Ex. Jean droit bleu">
   <label for="pieceCategory">Catégorie — tu choisis toi-même</label>
   <select id="pieceCategory" class="field"><option>Hauts</option><option>Pantalons</option><option>Jupes</option><option>Robes</option><option>Vestes & manteaux</option><option>Chaussures</option><option>Sacs</option><option>Accessoires</option><option>Autres</option></select>
@@ -80,7 +87,7 @@ footer{position:fixed;bottom:0;left:0;right:0;text-align:center;padding:10px 12p
   <label for="occasion">Occasion</label><select id="occasion" class="field"><option>Quotidien</option><option>Travail</option><option>Sortie</option><option>Soirée</option><option>Détente</option><option>Rendez-vous</option></select>
   <label for="seasonChoice">Saison</label><select id="seasonChoice" class="field"><option value="">Toutes saisons</option><option>Printemps</option><option>Été</option><option>Automne</option><option>Hiver</option></select>
   <button class="btn" onclick="compose()">✨ Proposer une tenue</button><div id="outfit"></div>
-  <p class="hint">Cette version crée des associations aléatoires à partir des catégories présentes. Le styliste IA avancé et le détourage automatique nécessitent un service IA qui n'est pas encore connecté.</p>
+  <p class="hint">Cette version crée des associations à partir des catégories présentes. Le détourage automatique est disponible dans l'onglet Ajouter.</p>
  </div>
 </section>
 <section id="favorites" class="hidden">
@@ -90,7 +97,7 @@ footer{position:fixed;bottom:0;left:0;right:0;text-align:center;padding:10px 12p
 </section>
 </main><footer>MON DRESSING · Beige, marron & doré</footer>
 <script>
-const DB='MonDressingDB', STORE='pieces';let db, currentImage=null, currentOutfit=[];
+const DB='MonDressingDB', STORE='pieces';let db, currentImage=null, originalImage=null, currentOutfit=[];
 const $=id=>document.getElementById(id);
 function openDB(){return new Promise((resolve,reject)=>{let r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{let d=r.result;if(!d.objectStoreNames.contains(STORE)){let s=d.createObjectStore(STORE,{keyPath:'id',autoIncrement:true});s.createIndex('category','category')}};r.onsuccess=()=>{db=r.result;resolve()};r.onerror=()=>reject(r.error)})}
 function allPieces(){return new Promise((res,rej)=>{let r=db.transaction(STORE).objectStore(STORE).getAll();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -99,14 +106,27 @@ function updatePiece(p){return new Promise((res,rej)=>{let r=db.transaction(STOR
 function deletePiece(id){return new Promise((res,rej)=>{let r=db.transaction(STORE,'readwrite').objectStore(STORE).delete(id);r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})}
 function page(id){document.querySelectorAll('main section').forEach(s=>s.classList.toggle('hidden',s.id!==id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));if(id==='wardrobe')renderWardrobe();if(id==='favorites')renderFavorites();window.scrollTo(0,0)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>page(b.dataset.page));
-$('photo').onchange=e=>{let f=e.target.files[0];if(!f)return;let reader=new FileReader();reader.onload=()=>{currentImage=reader.result;$('preview').src=currentImage;$('preview').classList.remove('hidden');$('savePiece').disabled=false};reader.readAsDataURL(f)};
-$('savePiece').onclick=async()=>{if(!currentImage)return;try{await savePiece({name:$('pieceName').value.trim()||$('pieceCategory').value,category:$('pieceCategory').value,color:$('pieceColor').value.trim(),season:$('pieceSeason').value,image:currentImage,favorite:false,created:Date.now()});currentImage=null;$('photo').value='';$('preview').classList.add('hidden');$('pieceName').value='';$('pieceColor').value='';$('savePiece').disabled=true;page('wardrobe')}catch(e){alert("Impossible d'enregistrer cette photo. Essaie une image moins lourde.")}};
+$('photo').onchange=e=>{let f=e.target.files[0];if(!f)return;let reader=new FileReader();reader.onload=()=>{currentImage=reader.result;originalImage=reader.result;$('preview').src=currentImage;$('preview').classList.remove('hidden');$('photoTools').classList.remove('hidden');$('cutoutStatus').textContent='Photo prête. Tu peux supprimer son arrière-plan ou garder l’originale.';$('savePiece').disabled=false};reader.readAsDataURL(f)};
+$('restorePhoto').onclick=()=>{if(!originalImage)return;currentImage=originalImage;$('preview').src=currentImage;$('cutoutStatus').textContent='Photo originale restaurée.'};
+$('removeBg').onclick=async()=>{
+ if(!currentImage)return;
+ const btn=$('removeBg');btn.disabled=true;$('savePiece').disabled=true;$('cutoutStatus').textContent='Préparation du détourage IA… Le premier chargement peut prendre un peu de temps (environ 40 Mo de modèle).';
+ try{
+   if(!window.bgRemovalFunction){const mod=await import('https://esm.sh/@imgly/background-removal@1.7.0?bundle');window.bgRemovalFunction=mod.default;}
+   $('cutoutStatus').textContent='L’IA détoure ton vêtement… Garde cette page ouverte.';
+   const blob=await window.bgRemovalFunction(currentImage,{model:'isnet_quint8'});
+   currentImage=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.readAsDataURL(blob)});
+   $('preview').src=currentImage;$('cutoutStatus').textContent='Arrière-plan supprimé ! Le fond quadrillé indique la transparence. Tu peux maintenant enregistrer ton vêtement.';
+ }catch(err){console.error(err);$('cutoutStatus').textContent='Le détourage n’a pas fonctionné. Vérifie ta connexion internet et réessaie. Tu peux tout de même enregistrer la photo originale.';}
+ finally{btn.disabled=false;$('savePiece').disabled=!currentImage;}
+};
+$('savePiece').onclick=async()=>{if(!currentImage)return;try{await savePiece({name:$('pieceName').value.trim()||$('pieceCategory').value,category:$('pieceCategory').value,color:$('pieceColor').value.trim(),season:$('pieceSeason').value,image:currentImage,favorite:false,created:Date.now()});currentImage=null;originalImage=null;$('photo').value='';$('preview').classList.add('hidden');$('photoTools').classList.add('hidden');$('cutoutStatus').textContent='';$('pieceName').value='';$('pieceColor').value='';$('savePiece').disabled=true;page('wardrobe')}catch(e){alert("Impossible d'enregistrer cette photo. Essaie une image moins lourde.")}};
 function esc(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function renderWardrobe(){let a=await allPieces(),f=$('filter').value,cats=[...new Set(a.map(x=>x.category))];$('filter').innerHTML='<option value="">Toutes les catégories</option>'+cats.map(c=>`<option ${f===c?'selected':''}>${esc(c)}</option>`).join('');let filtered=a.filter(x=>!f||x.category===f);$('totalCount').textContent=a.length;$('categoryCount').textContent=cats.length;$('favoriteCount').textContent=a.filter(x=>x.favorite).length;$('wardrobeGrid').innerHTML=filtered.length?filtered.map(x=>tile(x)).join(''):'<div class="empty" style="grid-column:1/-1">Ton dressing est encore vide.<br>Ajoute ta première pièce pour commencer ✨</div>'}
 function tile(x){return `<div class="tile"><button class="xbtn" onclick="removePiece(${x.id})">×</button><img src="${x.image}"><div class="tileinfo"><b>${esc(x.name)}</b><small>${esc(x.category)}${x.color?' · '+esc(x.color):''}</small><div style="margin-top:7px"><button class="btn ghost" style="padding:6px 9px;font-size:11px" onclick="toggleFavorite(${x.id})">${x.favorite?'♥ Favori':'♡ Ajouter aux favoris'}</button></div></div></div>`}
 async function removePiece(id){if(confirm('Supprimer cette pièce du dressing ?')){await deletePiece(id);renderWardrobe();renderFavorites()}}
 async function toggleFavorite(id){let a=await allPieces(),x=a.find(p=>p.id===id);x.favorite=!x.favorite;await updatePiece(x);renderWardrobe();renderFavorites()}
-async function compose(){let a=await allPieces(),season=$('seasonChoice').value;if(season)a=a.filter(x=>x.season==='Toute l’année'||x.season===season);let pick=c=>{let list=a.filter(x=>x.category===c);return list.length?list[Math.floor(Math.random()*list.length)]:null};let dress=pick('Robes'),chosen=[];if(dress)chosen.push(dress);else{let top=pick('Hauts'),bottom=pick('Pantalons')||pick('Jupes');if(top)chosen.push(top);if(bottom)chosen.push(bottom)}['Vestes & manteaux','Chaussures','Sacs','Accessoires'].forEach(c=>{let p=pick(c);if(p)chosen.push(p)});currentOutfit=chosen;$('outfit').innerHTML=chosen.length?`<span class="pill">${esc($('occasion').value)}</span><div class="lookgrid">${chosen.map(x=>`<div><img src="${x.image}"><small>${esc(x.name)}</small></div>`).join('')}</div><button class="btn light" style="margin-top:14px" onclick="saveOutfit()">♡ Enregistrer ce look</button>`:'<div class="empty">Ajoute quelques vêtements pour que ton styliste puisse composer une tenue.</div>'}
+async function compose(){let a=await allPieces(),season=$('seasonChoice').value;if(season)a=a.filter(x=>x.season==="Toute l'année"||x.season===season);let pick=c=>{let list=a.filter(x=>x.category===c);return list.length?list[Math.floor(Math.random()*list.length)]:null};let dress=pick('Robes'),chosen=[];if(dress)chosen.push(dress);else{let top=pick('Hauts'),bottom=pick('Pantalons')||pick('Jupes');if(top)chosen.push(top);if(bottom)chosen.push(bottom)}['Vestes & manteaux','Chaussures','Sacs','Accessoires'].forEach(c=>{let p=pick(c);if(p)chosen.push(p)});currentOutfit=chosen;$('outfit').innerHTML=chosen.length?`<span class="pill">${esc($('occasion').value)}</span><div class="lookgrid">${chosen.map(x=>`<div><img src="${x.image}"><small>${esc(x.name)}</small></div>`).join('')}</div><button class="btn light" style="margin-top:14px" onclick="saveOutfit()">♡ Enregistrer ce look</button>`:'<div class="empty">Ajoute quelques vêtements pour que ton styliste puisse composer une tenue.</div>'}
 async function saveOutfit(){if(!currentOutfit.length)return;let saved=JSON.parse(localStorage.getItem('savedOutfits')||'[]');saved.unshift({occasion:$('occasion').value,ids:currentOutfit.map(x=>x.id),date:Date.now()});localStorage.setItem('savedOutfits',JSON.stringify(saved));alert('Tenue enregistrée dans tes favoris !');renderFavorites()}
 async function renderFavorites(){let a=await allPieces(),fav=a.filter(x=>x.favorite);$('favoriteGrid').innerHTML=fav.length?fav.map(x=>tile(x)).join(''):'<div class="empty" style="grid-column:1/-1">Aucune pièce favorite pour le moment.</div>';let saved=JSON.parse(localStorage.getItem('savedOutfits')||'[]');$('savedOutfits').innerHTML=saved.length?saved.map(o=>{let its=o.ids.map(id=>a.find(x=>x.id===id)).filter(Boolean);return `<div style="padding:12px 0;border-bottom:1px solid #eee5dc"><span class="pill">${esc(o.occasion)}</span><div class="lookgrid">${its.map(x=>`<div><img src="${x.image}"><small>${esc(x.name)}</small></div>`).join('')}</div></div>`}).join(''):'<div class="empty">Aucune tenue sauvegardée pour le moment.</div>'}
 openDB().then(renderWardrobe).catch(()=>alert("Ton navigateur ne permet pas le stockage nécessaire. Essaie Safari."));
