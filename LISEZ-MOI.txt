@@ -1,0 +1,20 @@
+MON DRESSING — version iPhone
+
+Fonctions incluses :
+- Ajouter des vêtements depuis l'appareil photo ou la photothèque
+- Choisir manuellement les catégories
+- Ajouter couleur et saison
+- Filtrer le dressing
+- Marquer des pièces en favoris
+- Composer des looks simples avec les vêtements enregistrés
+- Sauvegarder les looks
+
+Installation iPhone :
+1. Publier le contenu de ce dossier sur un hébergement HTTPS.
+2. Ouvrir l'adresse dans Safari sur l'iPhone.
+3. Appuyer sur Partager > Sur l'écran d'accueil > Ajouter.
+
+Limites :
+- Les photos sont stockées dans le navigateur de cet iPhone (IndexedDB).
+- Cette version ne contient pas encore de détourage automatique IA ni de styliste IA avancé.
+- Une publication en ligne est nécessaire pour l'installation PWA. Je ne peux pas effectuer cette publication depuis ce fichier.

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#654638">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Mon Dressing">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<title>Mon Dressing</title>
+<style>
+:root{--brown:#654638;--brown2:#80604e;--ink:#392d27;--cream:#f7f2eb;--sand:#e8d9c8;--gold:#b59a72;--white:#fffdfa;--muted:#8b7b70}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{padding:27px 20px 20px;background:linear-gradient(135deg,#e9ddcf,#faf6f0);position:relative}
+.eyebrow{font-size:10px;letter-spacing:2.4px;text-transform:uppercase;color:var(--brown2)}
+h1{font-family:Georgia,serif;font-size:32px;font-weight:400;margin:8px 0 4px}header p{font-size:13px;color:var(--muted);margin:0}
+main{max-width:760px;margin:auto;padding:17px 15px 100px}
+nav{display:flex;gap:6px;padding:10px 12px;background:var(--white);position:sticky;top:0;z-index:5;box-shadow:0 3px 14px #4c33200b}
+nav button{flex:1;border:0;background:none;color:var(--muted);padding:11px 3px;border-radius:22px;font-size:12px}
+nav button.active{background:var(--brown);color:white}
+h2{font:400 25px Georgia,serif;margin:8px 0 5px}.intro{font-size:13px;color:var(--muted);margin:0 0 16px}
+.card{background:var(--white);border:1px solid #eee5dc;border-radius:18px;padding:15px;margin-bottom:14px;box-shadow:0 5px 18px #50331a07}
+.btn{border:0;border-radius:25px;padding:12px 17px;background:var(--brown);color:white;font-weight:600;font-size:13px;cursor:pointer}
+.btn.light{background:var(--sand);color:var(--ink)}.btn.ghost{background:transparent;color:var(--brown);border:1px solid var(--sand)}
+.btn:disabled{opacity:.45}
+.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.spread{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.field{display:block;width:100%;border:1px solid #e6dace;border-radius:12px;background:white;padding:12px;margin:7px 0 13px;font:inherit;color:var(--ink)}
+label{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.tile{border:1px solid #eee5dc;border-radius:15px;overflow:hidden;background:white;position:relative}
+.tile img{width:100%;aspect-ratio:1/1;object-fit:cover;background:#eee7df;display:block}
+.tileinfo{padding:9px}.tileinfo b{font-size:13px;display:block}.tileinfo small{font-size:11px;color:var(--muted)}
+.xbtn{position:absolute;top:7px;right:7px;border:0;border-radius:50%;width:29px;height:29px;background:#fffdfaeF;color:var(--brown);font-size:19px}
+.empty{text-align:center;padding:27px 12px;color:var(--muted);font-size:13px;line-height:1.55}
+.pill{display:inline-block;background:#f1e8de;color:#745744;border-radius:20px;padding:5px 10px;font-size:11px;margin:3px}
+.lookgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.lookgrid img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;background:#eee7df}
+.lookgrid small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.hint{font-size:11px;color:var(--muted);line-height:1.5;margin:12px 0 0}
+.stat{background:#f5eee6;border-radius:13px;padding:11px;flex:1;text-align:center}.stat strong{font:22px Georgia,serif;display:block}.stat span{font-size:10px;color:var(--muted)}
+.hidden{display:none!important}input[type=file]{display:none}
+footer{position:fixed;bottom:0;left:0;right:0;text-align:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fffdfaee;border-top:1px solid #eee5dc;color:#a09185;font-size:10px}
+@media(min-width:560px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header><div class="eyebrow">Votre garde-robe, votre style</div><h1>Mon Dressing</h1><p>Une garde-robe qui te ressemble.</p></header>
+<nav><button class="active" data-page="wardrobe">Dressing</button><button data-page="add">Ajouter</button><button data-page="stylist">Styliste</button><button data-page="favorites">Favoris</button></nav>
+<main>
+<section id="wardrobe">
+ <div class="spread"><div><h2>Ma garde-robe</h2><p class="intro">Toutes tes pièces au même endroit.</p></div><button class="btn" onclick="page('add')">＋ Ajouter</button></div>
+ <div class="row" style="margin-bottom:13px">
+  <div class="stat"><strong id="totalCount">0</strong><span>PIÈCES</span></div>
+  <div class="stat"><strong id="categoryCount">0</strong><span>CATÉGORIES</span></div>
+  <div class="stat"><strong id="favoriteCount">0</strong><span>FAVORIS</span></div>
+ </div>
+ <div class="card">
+  <label for="filter">Filtrer par catégorie</label><select id="filter" class="field" onchange="renderWardrobe()"><option value="">Toutes les catégories</option></select>
+  <div id="wardrobeGrid" class="grid"></div>
+ </div>
+</section>
+<section id="add" class="hidden">
+ <h2>Ajouter une pièce</h2><p class="intro">Photographie un vêtement ou importe une photo.</p>
+ <div class="card">
+  <label for="photo" class="btn" style="display:inline-block">＋ Prendre une photo / choisir une image</label><input id="photo" type="file" accept="image/*" capture="environment">
+  <img id="preview" class="hidden" style="width:100%;max-height:270px;object-fit:contain;background:#f1e9e0;border-radius:12px;margin:13px 0">
+  <label for="pieceName">Nom de la pièce</label><input id="pieceName" class="field" placeholder="Ex. Jean droit bleu">
+  <label for="pieceCategory">Catégorie — tu choisis toi-même</label>
+  <select id="pieceCategory" class="field"><option>Hauts</option><option>Pantalons</option><option>Jupes</option><option>Robes</option><option>Vestes & manteaux</option><option>Chaussures</option><option>Sacs</option><option>Accessoires</option><option>Autres</option></select>
+  <label for="pieceColor">Couleur (facultatif)</label><input id="pieceColor" class="field" placeholder="Ex. Noir, beige, bleu…">
+  <label for="pieceSeason">Saison</label><select id="pieceSeason" class="field"><option>Toute l'année</option><option>Printemps</option><option>Été</option><option>Automne</option><option>Hiver</option></select>
+  <button id="savePiece" class="btn" disabled>Enregistrer dans mon dressing</button>
+  <p class="hint">Tes photos restent enregistrées dans ce navigateur sur cet appareil. Pense à conserver une copie de tes photos originales.</p>
+ </div>
+</section>
+<section id="stylist" class="hidden">
+ <h2>Mon styliste</h2><p class="intro">Compose des idées de tenues avec les pièces de ton dressing.</p>
+ <div class="card">
+  <label for="occasion">Occasion</label><select id="occasion" class="field"><option>Quotidien</option><option>Travail</option><option>Sortie</option><option>Soirée</option><option>Détente</option><option>Rendez-vous</option></select>
+  <label for="seasonChoice">Saison</label><select id="seasonChoice" class="field"><option value="">Toutes saisons</option><option>Printemps</option><option>Été</option><option>Automne</option><option>Hiver</option></select>
+  <button class="btn" onclick="compose()">✨ Proposer une tenue</button><div id="outfit"></div>
+  <p class="hint">Cette version crée des associations aléatoires à partir des catégories présentes. Le styliste IA avancé et le détourage automatique nécessitent un service IA qui n'est pas encore connecté.</p>
+ </div>
+</section>
+<section id="favorites" class="hidden">
+ <h2>Mes favoris</h2><p class="intro">Tes pièces préférées et tes tenues enregistrées.</p>
+ <div class="card"><h3 style="font:400 19px Georgia,serif">Pièces favorites</h3><div id="favoriteGrid" class="grid"></div></div>
+ <div class="card"><h3 style="font:400 19px Georgia,serif">Tenues sauvegardées</h3><div id="savedOutfits"></div></div>
+</section>
+</main><footer>MON DRESSING · Beige, marron & doré</footer>
+<script>
+const DB='MonDressingDB', STORE='pieces';let db, currentImage=null, currentOutfit=[];
+const $=id=>document.getElementById(id);
+function openDB(){return new Promise((resolve,reject)=>{let r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{let d=r.result;if(!d.objectStoreNames.contains(STORE)){let s=d.createObjectStore(STORE,{keyPath:'id',autoIncrement:true});s.createIndex('category','category')}};r.onsuccess=()=>{db=r.result;resolve()};r.onerror=()=>reject(r.error)})}
+function allPieces(){return new Promise((res,rej)=>{let r=db.transaction(STORE).objectStore(STORE).getAll();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function savePiece(p){return new Promise((res,rej)=>{let r=db.transaction(STORE,'readwrite').objectStore(STORE).add(p);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function updatePiece(p){return new Promise((res,rej)=>{let r=db.transaction(STORE,'readwrite').objectStore(STORE).put(p);r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})}
+function deletePiece(id){return new Promise((res,rej)=>{let r=db.transaction(STORE,'readwrite').objectStore(STORE).delete(id);r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})}
+function page(id){document.querySelectorAll('main section').forEach(s=>s.classList.toggle('hidden',s.id!==id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));if(id==='wardrobe')renderWardrobe();if(id==='favorites')renderFavorites();window.scrollTo(0,0)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>page(b.dataset.page));
+$('photo').onchange=e=>{let f=e.target.files[0];if(!f)return;let reader=new FileReader();reader.onload=()=>{currentImage=reader.result;$('preview').src=currentImage;$('preview').classList.remove('hidden');$('savePiece').disabled=false};reader.readAsDataURL(f)};
+$('savePiece').onclick=async()=>{if(!currentImage)return;try{await savePiece({name:$('pieceName').value.trim()||$('pieceCategory').value,category:$('pieceCategory').value,color:$('pieceColor').value.trim(),season:$('pieceSeason').value,image:currentImage,favorite:false,created:Date.now()});currentImage=null;$('photo').value='';$('preview').classList.add('hidden');$('pieceName').value='';$('pieceColor').value='';$('savePiece').disabled=true;page('wardrobe')}catch(e){alert("Impossible d'enregistrer cette photo. Essaie une image moins lourde.")}};
+function esc(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function renderWardrobe(){let a=await allPieces(),f=$('filter').value,cats=[...new Set(a.map(x=>x.category))];$('filter').innerHTML='<option value="">Toutes les catégories</option>'+cats.map(c=>`<option ${f===c?'selected':''}>${esc(c)}</option>`).join('');let filtered=a.filter(x=>!f||x.category===f);$('totalCount').textContent=a.length;$('categoryCount').textContent=cats.length;$('favoriteCount').textContent=a.filter(x=>x.favorite).length;$('wardrobeGrid').innerHTML=filtered.length?filtered.map(x=>tile(x)).join(''):'<div class="empty" style="grid-column:1/-1">Ton dressing est encore vide.<br>Ajoute ta première pièce pour commencer ✨</div>'}
+function tile(x){return `<div class="tile"><button class="xbtn" onclick="removePiece(${x.id})">×</button><img src="${x.image}"><div class="tileinfo"><b>${esc(x.name)}</b><small>${esc(x.category)}${x.color?' · '+esc(x.color):''}</small><div style="margin-top:7px"><button class="btn ghost" style="padding:6px 9px;font-size:11px" onclick="toggleFavorite(${x.id})">${x.favorite?'♥ Favori':'♡ Ajouter aux favoris'}</button></div></div></div>`}
+async function removePiece(id){if(confirm('Supprimer cette pièce du dressing ?')){await deletePiece(id);renderWardrobe();renderFavorites()}}
+async function toggleFavorite(id){let a=await allPieces(),x=a.find(p=>p.id===id);x.favorite=!x.favorite;await updatePiece(x);renderWardrobe();renderFavorites()}
+async function compose(){let a=await allPieces(),season=$('seasonChoice').value;if(season)a=a.filter(x=>x.season==='Toute l’année'||x.season===season);let pick=c=>{let list=a.filter(x=>x.category===c);return list.length?list[Math.floor(Math.random()*list.length)]:null};let dress=pick('Robes'),chosen=[];if(dress)chosen.push(dress);else{let top=pick('Hauts'),bottom=pick('Pantalons')||pick('Jupes');if(top)chosen.push(top);if(bottom)chosen.push(bottom)}['Vestes & manteaux','Chaussures','Sacs','Accessoires'].forEach(c=>{let p=pick(c);if(p)chosen.push(p)});currentOutfit=chosen;$('outfit').innerHTML=chosen.length?`<span class="pill">${esc($('occasion').value)}</span><div class="lookgrid">${chosen.map(x=>`<div><img src="${x.image}"><small>${esc(x.name)}</small></div>`).join('')}</div><button class="btn light" style="margin-top:14px" onclick="saveOutfit()">♡ Enregistrer ce look</button>`:'<div class="empty">Ajoute quelques vêtements pour que ton styliste puisse composer une tenue.</div>'}
+async function saveOutfit(){if(!currentOutfit.length)return;let saved=JSON.parse(localStorage.getItem('savedOutfits')||'[]');saved.unshift({occasion:$('occasion').value,ids:currentOutfit.map(x=>x.id),date:Date.now()});localStorage.setItem('savedOutfits',JSON.stringify(saved));alert('Tenue enregistrée dans tes favoris !');renderFavorites()}
+async function renderFavorites(){let a=await allPieces(),fav=a.filter(x=>x.favorite);$('favoriteGrid').innerHTML=fav.length?fav.map(x=>tile(x)).join(''):'<div class="empty" style="grid-column:1/-1">Aucune pièce favorite pour le moment.</div>';let saved=JSON.parse(localStorage.getItem('savedOutfits')||'[]');$('savedOutfits').innerHTML=saved.length?saved.map(o=>{let its=o.ids.map(id=>a.find(x=>x.id===id)).filter(Boolean);return `<div style="padding:12px 0;border-bottom:1px solid #eee5dc"><span class="pill">${esc(o.occasion)}</span><div class="lookgrid">${its.map(x=>`<div><img src="${x.image}"><small>${esc(x.name)}</small></div>`).join('')}</div></div>`}).join(''):'<div class="empty">Aucune tenue sauvegardée pour le moment.</div>'}
+openDB().then(renderWardrobe).catch(()=>alert("Ton navigateur ne permet pas le stockage nécessaire. Essaie Safari."));
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
